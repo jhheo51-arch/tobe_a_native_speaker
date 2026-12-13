@@ -2,7 +2,7 @@
 
 실시간 영어 대화를 연습하고, 실제 발화에 근거한 피드백을 기록하는 독립 웹앱입니다. 기존 MY OWN VISION 코드와 `jaehyeokheo.com` 메인 사이트를 사용하거나 변경하지 않습니다.
 
-**새 제품 목표:** 하루 60분 무료 등급 프리토킹. 공식 가격·한도를 검토해 [Gemini 4 Live 무료 등급을 우선 후보로 선정](docs/FREE-TIER-VOICE-DECISION.md)했습니다. [명확한 5영역 평가 기준](docs/ASSESSMENT-RUBRIC.md)을 설계했습니다. 둘 다 현재 코드에 연결·실측된 상태는 아닙니다.
+**새 제품 목표:** 하루 60분 무료 등급 프리토킹. 공식 가격·한도를 검토해 [Gemini 4 Live 무료 등급을 우선 후보로 선정](docs/FREE-TIER-VOICE-DECISION.md)했습니다. [IELTS Speaking 4영역·각 25%의 모의평가 기준](docs/ASSESSMENT-RUBRIC.md)을 설계하고 [현재 제품의 부족한 점](docs/GAP-ANALYSIS.md)을 점검했습니다. 음성 채점과 모의시험은 아직 코드에 연결·실측되지 않았습니다.
 
 ## 현재 구현과 검증 범위
 
@@ -10,7 +10,7 @@
 - Cloudflare Pages Functions: 인증된 사용자를 위한 단기 Realtime 토큰 발급과 발화별 구조화 피드백 저장.
 - 브라우저 WebRTC: 마이크 입력, 튜터 음성 응답, 발화 전사 이벤트 처리. 최대 15분 연결 제한.
 - 별도 Supabase 프로젝트용 SQL: 사용자별 프로필·세션·발화·복습 데이터와 RLS.
-- `npm test` 13건 통과, `npm run build` 통과, 로그인 전 데스크톱·모바일 미리보기 확인, `npm audit` 취약점 0건.
+- 자동 테스트·빌드 및 로그인 전 데스크톱·모바일 미리보기 확인. 실제 음성·인증·DB·배포는 별도 수용 시험이 필요합니다.
 
 **아직 검증하지 않은 것:** 실제 Supabase 인증과 마이그레이션, 실제 OpenAI 음성 왕복 및 평가, Cloudflare 배포와 도메인 연결. 환경변수 미설정 시 사이트는 안전한 화면 미리보기만 제공하며 마이크/DB를 사용하지 않습니다. 실제 발음 평가와 공인 CEFR/IELTS 판정은 구현하지 않았습니다.
 
