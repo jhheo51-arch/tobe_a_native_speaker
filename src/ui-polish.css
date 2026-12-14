@@ -1,3 +1,4 @@
+/* Force a fresh fingerprinted asset for the custom-domain deployment. */
 /* Focus the interface on the conversation and make the next steps obvious. */
 :root{color:#183044;background:#f1f3f0}
 .sidebar{background:#142936}
@@ -66,4 +67,3 @@
  .auth-privacy{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
-
