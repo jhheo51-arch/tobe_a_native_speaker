@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">To Be a Native Speaker</title>
+  <desc id="desc">A speech bubble with an audio waveform on a deep teal background.</desc>
+  <defs><linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#294858"/><stop offset="1" stop-color="#102431"/></linearGradient></defs>
+  <rect x="4" y="4" width="120" height="120" rx="32" fill="url(#tile)"/>
+  <rect x="10" y="10" width="108" height="108" rx="27" fill="none" stroke="#dce9e3" stroke-opacity=".18" stroke-width="2"/>
+  <path d="M31 33a12 12 0 0 1 12-12h42a12 12 0 0 1 12 12v39a12 12 0 0 1-12 12H58L39 101V84h-1A12 12 0 0 1 26 72V38a12 12 0 0 1 5-5Z" fill="none" stroke="#edf3ed" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
+  <path d="M48 53v16m16-28v40m16-31v22m16-16v10" fill="none" stroke="#dfa27a" stroke-linecap="round" stroke-width="6"/>
+  <circle cx="100" cy="27" r="3" fill="#dfa27a"/>
+</svg>
