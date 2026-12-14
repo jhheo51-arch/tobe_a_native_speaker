@@ -1,35 +1,42 @@
-# 무료 등급 음성 모델 결정 — 2026-12-13
+# 무료 등급 음성 모델 결정 — 2026-12-14
 
-상태: **설계 결정, 구현 전**. 현재 앱의 실행 경로는 OpenAI Realtime이며 Gemini 연결을 끝냈다는 뜻이 아니다.
+상태: **공식 요금표 기준 후보 선택, 코드 통합·계정 자격·실기기 검증은 미완료.** 현재 운영 앱이 Gemini Live를 사용한다고 볼 증거는 없다.
 
-## 목표와 선택
+## 선택 후보
 
-하루 약 30분, 월 약 15시간의 영어 프리토킹을 별도 사이트에서 제공한다. 무료 API 등급에서 자연스러운 양방향 음성, 사용자 끼어들기, 전사, 대화 후 근거 기반 리포트를 우선한다.
+**Gemini Live API (`gemini-4-live`)** 를 우선 후보로 유지한다. 현재 Google 공식 가격표는 무료 등급에서 입력·출력 오디오를 무료로 표시한다. 다만 Google은 무료 등급을 제한된 모델 접근과 함께 안내하며, 계정·프로젝트별 요청 한도와 모델 접근은 달라질 수 있다. 따라서 하루 1시간 또는 30분 세션이 보장된다고 약속하지 않는다. 런타임에서 한도 초과가 나면 사용자에게 알리고 중단한다. 유료 tier로 자동 전환하는 fallback은 두지 않는다.
 
-**우선 후보: `gemini-4-live` (무료 등급).** Google의 공식 가격표는 Live 음성 입력·출력을 무료로 표시하고, 무료 등급 Live 한도를 65,000 TPM, 별도 RPD 미설정으로 표시한다. 이 수치는 무제한 사용 보장이 아니다. 프로젝트의 실제 자격·할당량, 지역, 모델 제공 상태를 계정에서 확인해야 한다. 무료 등급 콘텐츠는 Google 제품 개선에 사용될 수 있다. 사용자가 이 데이터 조건을 수락하지 않으면 무료 클라우드 모델 대신 로컬 음성 스택 또는 유료 비학습 등급을 선택한다.
+Google 공식 가격표에 따르면 무료 등급으로 보낸 콘텐츠는 제품 개선에 사용될 수 있고, 유료 등급은 제품 개선에 사용하지 않는다고 표기되어 있다. 실제 영어 발화와 전사에는 개인정보가 포함될 수 있으므로, 앱은 이 조건을 **세션 시작 전에 명시하고 동의를 받아야 한다.** 동의를 거절하면 클라우드 음성 세션은 시작하지 않는다. 사용자가 말한 기록은 회화 리포트를 위해 우리 Supabase에도 저장되므로, 보존·삭제 안내와 사용자별 접근 통제를 함께 제공해야 한다.
 
-OpenAI `gpt-realtime-2.1-mini`는 음성 대화 비용이 낮은 유료 대안이지만, 공식 모델 문서상 Free tier가 지원되지 않는다. 따라서 무료 우선 경로의 기본값이 될 수 없다.
+## 30분 음성 세션 구성
 
-## 30분 세션의 기술 조건
+- 프런트엔드가 Supabase 로그인으로 Pages Function을 인증한다. 서버는 Google API 키로 **1회 사용 ephemeral token**을 요청하고 토큰만 브라우저에 반환한다. 장기 API 키는 브라우저에 전달하지 않는다.
+- 토큰 요청은 `liveConnectConstraints`로 `gemini-4-live`, 오디오 응답, `sessionResumption`을 고정한다. Google 문서는 ephemeral token의 기본 새 연결 만료 시간을 1분, 연결 만료 시간을 30분으로 설명한다. 구현에서는 세션 최대 시간과 맞춰 토큰 만료를 명시적으로 설정하고 서버 지시문/모델을 토큰에 고정한다.
+- Google 문서는 Live WebSocket 연결을 약 10분마다 재연결하고, 오디오 전용 세션은 컨텍스트 압축 없이는 약 15분 제한이 있다고 안내한다. 30분 프리토킹에는 `sessionResumption`과 `contextWindowCompression`을 사용하고, 연결 끊김 시 재개 핸들을 보존해 다시 연결해야 한다.
+- 입력·출력 전사 이벤트를 기존 `practice_turns` 저장 흐름과 연동한다. 에이전트 발화도 기록해야 종료 후 문맥과 리포트 품질을 점검할 수 있다. (현재 구현은 사용자 전사 저장 위주이며 이 연결은 미완료.)
+- 브라우저 WebSocket 연결이 끊기거나 429/무료 quota 오류가 발생하면 오류를 보여 주고 세션을 저장 가능한 상태로 종료한다. 과금되는 다른 모델로 자동 재시도하지 않는다.
+- 30분 타이머가 종료되면 대화를 마감하고, 저장된 실제 발화 전사로 종료 리포트를 한 번 생성한다. 최종 리포트는 잠정 OPIc 유사 등급, 오늘의 문장 1개, 단어 5개, 발화 근거가 확인된 수정문 3개로 제한한다.
 
-- Gemini Live는 한 WebSocket 연결이 약 10분, 압축 없는 오디오 전용 세션이 15분으로 제한된다. `sessionResumption`, `contextWindowCompression`을 구현해야 한다.
-- 브라우저는 인증된 백엔드에서 **사용 횟수와 만료가 제한된 ephemeral token**을 받고 Gemini WebSocket에 직접 연결한다. 표준 API 키는 브라우저에 보내지 않는다.
-- 끼어들기, 음소거, 연결 중단, 재연결, 마이크 권한 거절, 공급자 429를 실제 브라우저에서 검증한다. 30분 동안 끊김 없이 진행된 실측 결과가 수용 조건이다.
-- 종료 리포트용 텍스트 모델 후보는 무료 등급과 구조화 출력을 지원하는 `gemini-3.1-flash-lite`다. 전사 한 턴마다 호출하지 않고 세션 종료 시 한 번 호출한다.
-- 무료 등급 사용량은 보장된 SLA가 아니다. 계정별 실측 한도에 도달하면 대화를 정직하게 중단하거나 로컬 모드로 전환한다. 유료 등급으로 자동 승격하지 않는다.
+## 중요한 한계
 
-## 검증 게이트
+- 무료 요금표는 무료 사용 가능성을 뜻하며, 계정별 일일 한도나 매일 1시간 사용량을 보장하지 않는다.
+- 현재 모델명·가용성·가격·할당량은 변경될 수 있으므로 키를 연결할 때 AI Studio의 해당 프로젝트에서 실제 접근과 무료 tier 표시를 확인한다.
+- 무료 등급 사용 전 데이터 개선 사용 조건을 사용자에게 고지한다. 더 높은 한도 또는 데이터 처리 조건이 필요하면 유료 tier를 별도 선택해야 하며, 앱이 자동으로 변경해서는 안 된다.
+- 코드 통합, ephemeral token 제한, 실시간 전사, 30분 재연결, DB 저장, 리포트 생성은 실제 배포에서 아직 검증되지 않았다.
 
-1. 해당 Google AI Studio 프로젝트의 무료 등급 자격과 모델 접근을 확인한다.
-2. 실제 30분 음성 연결에서 재연결·문맥 보존·전사 누락률을 측정한다.
-3. 일주일간 매일 30분 사용해 할당량/429와 예상 밖 과금을 확인한다.
-4. 무료 등급의 데이터 사용 조건을 사이트에 명시한다.
+## 인수 기준
+
+1. 계정에서 `gemini-4-live` 무료 tier 접근과 현재 rate limit을 확인한다. 숫자는 계정 화면에서 재확인하기 전까지 문서나 UI에 고정하지 않는다.
+2. 무료 데이터 처리 안내를 명시하고, 미동의 사용자의 음성 전송을 차단한다.
+3. 실제 브라우저 마이크/스피커로 30분 세션을 실행해 10분 재연결, 15분 문맥 압축, 중단/재개, 끼어들기, 음소거, 오류 처리, 전사 보존을 검증한다.
+4. 세션 종료 후 정확히 1문장·5단어·3개 근거 수정문이 저장되고, 근거 부족 시 등급 추정을 보류하는지 검증한다.
+5. 무료 quota 소진 시 유료 API 호출이 발생하지 않는지 검증한다.
 
 ## 공식 자료
 
-- [Gemini 4 Live 모델 가격](https://aistudio.google.com/docs/models/gemini-4-live#pricing)
-- [Gemini 4 Live rate limits](https://aistudio.google.com/docs/rate-limits#gemini-4-live)
-- [Live API session management](https://aistudio.google.com/docs/live-api/session-management)
-- [Live API ephemeral tokens](https://aistudio.google.com/docs/live-api/ephemeral-tokens)
-- [Gemini 3.1 Flash-Lite 모델](https://aistudio.google.com/docs/models/gemini-3.1-flash-lite)
-- [OpenAI gpt-realtime-2.1-mini 모델](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini)
+- [Gemini Live API 개요 및 브라우저 연결 방식](https://ai.google.dev/gemini-api/docs/live)
+- [Live API ephemeral tokens](https://ai.google.dev/gemini-api/docs/live-api/ephemeral-tokens)
+- [Live API 세션 관리](https://ai.google.dev/gemini-api/docs/live-api/session-management)
+- [Gemini API 가격 — Gemini 4 Live 및 Free tier 데이터 이용 조건](https://ai.google.dev/gemini-api/docs/pricing)
+- [Gemini API rate limits](https://ai.google.dev/gemini-api/docs/rate-limits)
+
