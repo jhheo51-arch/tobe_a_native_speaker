@@ -18,4 +18,6 @@ test('tutor instructions keep corrections outside spoken conversation',()=>{
  const text=buildTutorInstructions(CATALOG.find(x=>x.id==='b1_meeting'));
  assert.match(text,/one question/i);
  assert.match(text,/do not announce scores/i);
+ assert.match(text,/stay with the chosen topic/i);
+ assert.match(text,/thirty-minute/i);
 });

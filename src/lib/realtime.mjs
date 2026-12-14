@@ -23,7 +23,7 @@ export function createEventAssembler({onTurn=()=>{},onReply=()=>{},onState=()=>{
  };
 }
 
-export async function startRealtime({topicId,accessToken,audioElement,onTurn,onReply,onState,onError,fetcher=globalThis.fetch}){
+export async function startRealtime({topicId,accessToken,audioElement,onTurn,onReply,onState,onError,onLimit,fetcher=globalThis.fetch}){
  if(!navigator.mediaDevices?.getUserMedia||typeof RTCPeerConnection==='undefined')throw Error('이 브라우저는 실시간 음성 대화를 지원하지 않습니다.');
  const tokenResponse=await fetcher('/api/realtime-token',{method:'POST',headers:{Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json'},body:JSON.stringify({topicId})});
  if(!tokenResponse.ok)throw Error((await tokenResponse.json().catch(()=>({}))).error||'음성 세션을 시작할 수 없습니다.');
@@ -31,8 +31,8 @@ export async function startRealtime({topicId,accessToken,audioElement,onTurn,onR
  const peer=new RTCPeerConnection();let stream,closed=false;
  const channel=peer.createDataChannel('oai-events');
  const handle=createEventAssembler({onTurn,onReply,onState,onError});
+ let timer;
  const stop=()=>{if(closed)return;closed=true;clearTimeout(timer);channel.close();peer.close();stream?.getTracks().forEach(track=>track.stop());if(audioElement){audioElement.pause();audioElement.srcObject=null;}onState?.('idle');};
- const timer=setTimeout(stop,15*60*1000);
  try{
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
   if(closed)throw Error('대화가 종료되었습니다.');
@@ -45,6 +45,7 @@ export async function startRealtime({topicId,accessToken,audioElement,onTurn,onR
   const answer=await fetcher('https://api.openai.com/v1/realtime/calls',{method:'POST',headers:{Authorization:`Bearer ${token.value}`,'Content-Type':'application/sdp'},body:offer.sdp});
   if(!answer.ok)throw Error('실시간 음성 연결을 만들지 못했습니다.');
   await peer.setRemoteDescription({type:'answer',sdp:await answer.text()});
+  timer=setTimeout(()=>{if(onLimit)onLimit();else stop();},30*60*1000);
   return {stop,get active(){return !closed;}};
  }catch(error){stop();throw error;}
 }
