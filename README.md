@@ -15,8 +15,8 @@
 
 - React 화면, 주제 추천, 30분 카운트다운, OpenAI Realtime WebRTC 연결 코드, 종료 리포트 화면과 검증 로직이 있습니다.
 - Cloudflare Pages Functions는 사용자 인증을 확인한 후 대화 발화를 저장하고, 종료 시 한 번만 구조화된 리포트를 생성합니다. 원본 음성 파일은 앱 DB에 저장하지 않습니다.
-- Supabase 프로젝트 `tobe-a-native-speaker`를 `jhheo51-프로젝트` 무료 조직에 생성했습니다. 프로젝트 참조는 `xadsejskaxmuonvoxzwn`입니다. 네 개 테이블과 사용자별 RLS 정책을 적용하고 DB에서 RLS 활성화와 정책 개수를 확인했습니다.
-- 자동 테스트와 빌드는 로컬 코드에 대해 통과했습니다. **실제 마이크→음성 응답→전사→DB→리포트 왕복, 로그인 링크, Cloudflare 배포는 아직 검증하지 않았습니다.** 공개 API 키와 서버 비밀값은 Pages에 설정하지 않았으므로 로그인은 아직 열리지 않습니다.
+- Supabase 프로젝트 `tobe-a-native-speaker`를 `jhheo51-프로젝트` 무료 조직에 생성했습니다. 프로젝트 참조는 `xadsejskaxmuonvoxzwn`입니다. 네 개 테이블과 사용자별 RLS 정책을 적용하고 DB에서 RLS 활성화와 정책 개수를 확인했습니다. Cloudflare Pages에 브라우저용 Supabase URL/공개 키와 인증 리디렉션 주소를 설정했습니다.
+- Cloudflare Pages의 별도 프로젝트를 `codex/opic-free-talk` 브랜치에서 빌드해 배포했습니다. `https://speak.jaehyeokheo.com`에서 사이트 화면 로딩을 확인했습니다. 기존 루트 도메인 프로젝트는 변경하지 않았습니다. **실제 이메일 로그인, 마이크→음성 응답→전사→DB→리포트 왕복은 아직 확인하지 않았습니다.** Pages에 서버용 `SUPABASE_SERVICE_ROLE_KEY`, `OPENAI_API_KEY`가 없어 대화 API는 아직 작동하지 않습니다.
 - 현재 음성 경로는 **유료 OpenAI API** 코드입니다. [무료 등급 후보](docs/FREE-TIER-VOICE-DECISION.md)는 조사했지만 연결하지 않았으므로 30분 무료 이용을 보장하지 않습니다.
 
 ## 구조
@@ -29,7 +29,7 @@ Browser (React + WebRTC) ──▶ OpenAI Realtime (단기 토큰)
             └───────┴─────────────▶ Supabase Auth + Postgres/RLS
 ```
 
-계획 도메인은 `speak.jaehyeokheo.com`입니다. 별도 Cloudflare Pages 프로젝트에 이 서브도메인만 연결해 루트 사이트와 분리합니다. 실제 DNS 변경 전에는 루트와 `www`의 현재 레코드·라우팅을 확인해야 합니다.
+배포 주소는 `https://speak.jaehyeokheo.com`이며 별도 Cloudflare Pages 프로젝트에서 제공합니다. `jaehyeokheo.com` 루트 사이트는 변경하지 않았습니다.
 
 ## 로컬 실행 및 배포 설정
 
