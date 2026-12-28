@@ -1,6 +1,6 @@
 # English Speaking Studio
 
-영어 프리토킹, TOEIC Speaking 형식 연습, 로컬 섀도잉을 제공하는 독립 웹앱입니다. 저장소 이름은 `tobe_a_native_speaker`입니다. 기존 MY OWN VISION 코드와 `jaehyeokheo.com` 루트 사이트는 변경하지 않습니다.
+영어 프리토킹, TOEIC Speaking 형식 연습, 로컬 섀도잉을 제공하는 웹앱입니다.
 
 ## 사이트
 
@@ -44,7 +44,7 @@ Browser (React + WebRTC) ──▶ Gemini Live 1 (임시 토큰)
             └───────┴─────────────▶ Supabase Auth + Postgres/RLS
 ```
 
-배포는 별도 Cloudflare Pages 프로젝트 `tobe-a-native-speaker`에서 이루어지며, `speak.jaehyeokheo.com`은 기존 루트 사이트와 분리된 앱 도메인입니다. 프로젝트의 연결 브랜치에 변경이 반영되면 Cloudflare Pages가 빌드·배포합니다.
+이 프로젝트는 Cloudflare Pages에 배포되며, 연결된 Git 브랜치에 변경이 반영되면 자동으로 빌드·배포됩니다.
 
 ## 로컬 실행 및 배포 설정
 
