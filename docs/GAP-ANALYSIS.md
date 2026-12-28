@@ -18,4 +18,3 @@
 5. Google AI Studio 키를 Cloudflare Pages secret으로 연결한 뒤 실제 로그인부터 음성·DB·리포트까지 통합 인수 시험을 진행한다.
 
 코드와 문서 준비만으로 30분 무료 사용이나 실제 음성 왕복이 완료됐다고 간주하지 않는다. 현재 공식 가격 정보는 [무료 음성 모델 결정](FREE-TIER-VOICE-DECISION.md)에 기록한다.
-
