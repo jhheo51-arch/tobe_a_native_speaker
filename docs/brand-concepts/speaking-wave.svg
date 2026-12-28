@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">Speaking voice mark</title>
+  <desc id="desc">A minimal studio microphone with spoken sound waves in ivory and copper.</desc>
+  <defs>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e6b78f"/>
+      <stop offset="1" stop-color="#bd795c"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="#132334"/>
+  <rect x="6.5" y="6.5" width="115" height="115" rx="25" fill="none" stroke="#d8e1dd" stroke-opacity=".16"/>
+
+  <!-- Spoken sound, rather than a generic music or chat symbol. -->
+  <path d="M35 39c-6 8-9 17-9 27s3 19 9 27M93 39c6 8 9 17 9 27s-3 19-9 27" fill="none" stroke="url(#copper)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M43 48c-3 5-5 11-5 18s2 13 5 18M85 48c3 5 5 11 5 18s-2 13-5 18" fill="none" stroke="#d7a17c" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>
+
+  <rect x="52" y="23" width="24" height="49" rx="12" fill="#f1f0e8"/>
+  <path d="M57 36h14M57 43h14M57 50h14" stroke="#c98b67" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>
+  <path d="M43 60a21 21 0 0 0 42 0M64 81v15M51 98h26" fill="none" stroke="#f1f0e8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="64" cy="108" r="3" fill="url(#copper)"/>
+</svg>

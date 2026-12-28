@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 220" role="img" aria-labelledby="title desc">
+  <title id="title">English Speaking Studio</title>
+  <desc id="desc">Bold ESS initials beside the English Speaking Studio name.</desc>
+  <g fill="#f1f0e8" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900">
+    <text x="4" y="171" font-size="178" letter-spacing="-25"><tspan>E</tspan><tspan fill="#d59a72">S</tspan><tspan>S</tspan></text>
+    <text x="415" y="96" font-size="64" letter-spacing="-3">English Speaking</text>
+    <text x="415" y="181" font-size="91" letter-spacing="-5">Studio</text>
+  </g>
+</svg>
